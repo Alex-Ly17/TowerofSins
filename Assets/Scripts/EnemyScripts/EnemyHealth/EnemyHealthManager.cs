@@ -3,39 +3,55 @@ using UnityEngine.UI;
 
 public class EnemyHealthManager : MonoBehaviour
 {
-    [SerializeField] private Slider healthSlider;
-
     [Header("Scriptable Object Referece")]
     public EnemyHealthData enemyHealthData;
+    private float enemyCurrentHealth;
+    private FirstEnemy firstEnemy;
+    private SecondEnemy secondEnemy;
     private FlashOnHit flashOnHit;
+    [SerializeField] public GameSystem gameSystem;
 
-    // for hit audio
     [Header("Audio")]
     [SerializeField] private AudioSource audioSource;
-    [SerializeField] private AudioClip hitSfx;
+    [SerializeField] public AudioClip[] audioClips;
 
     void Start()
     {
-        healthSlider = GetComponentInChildren<Slider>();
-        enemyHealthData.enemyCurrentHealth = enemyHealthData.enemyMaxHealth;
-        healthSlider.value = enemyHealthData.enemyCurrentHealth / enemyHealthData.enemyMaxHealth;
-
+        enemyCurrentHealth = enemyHealthData.enemyMaxHealth;
         flashOnHit = GetComponent<FlashOnHit>();
+        firstEnemy = GetComponent<FirstEnemy>();
+        secondEnemy = GetComponent<SecondEnemy>();
 
-        audioSource = GetComponent<AudioSource>();
+        GameObject playerObj = GameObject.FindWithTag("Player");
+        if (playerObj != null)
+        {
+            gameSystem = playerObj.GetComponent<GameSystem>();
+        }
     }
 
     public void EnemyTakeDamage(float damageAmount)
     {
         // take amount of damage
-        enemyHealthData.enemyCurrentHealth = Mathf.Clamp(enemyHealthData.enemyCurrentHealth - damageAmount, 0, 100);
-        healthSlider.value = enemyHealthData.enemyCurrentHealth / enemyHealthData.enemyMaxHealth;
+        enemyCurrentHealth = Mathf.Clamp(enemyCurrentHealth - damageAmount, 0, enemyHealthData.enemyMaxHealth);
 
-        if (flashOnHit != null)
+        flashOnHit.OnHit();
+        int randomIndex = Random.Range(0, audioClips.Length);
+        audioSource.PlayOneShot(audioClips[randomIndex]);
+
+        if (enemyCurrentHealth == 0)
         {
-            flashOnHit.OnHit();
+            Destroy(gameObject);
+            gameSystem.score += 10;
         }
 
-        audioSource.PlayOneShot(hitSfx);
+        if (firstEnemy != null)
+        {
+            firstEnemy.OnAttacked();
+        }
+
+        if (secondEnemy != null)
+        {
+            secondEnemy.OnAttacked();
+        }
     }
 }

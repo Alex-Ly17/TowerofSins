@@ -6,5 +6,4 @@ using UnityEngine;
 public class EnemyHealthData : ScriptableObject
 {
     public float enemyMaxHealth = 100;
-    public float enemyCurrentHealth = 100;
 }

@@ -1,7 +1,9 @@
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Unity.Cinemachine;
+using static EnemyHealthManager;
 
 public class PlayerCombat : MonoBehaviour
 {
@@ -9,21 +11,29 @@ public class PlayerCombat : MonoBehaviour
     private ThirdPersonController thirdPersonController;
     private Animator animator;
 
-    //
-    public bool canAttack = true;
- 
-    // Scriptable Object
-    [Header("Equipped Weapon")]
-    public PlayerCombatData currentWeapon;
+    // List of Attack Objects
+    public List<PlayerAttack> combo;
 
-    [Header("Combo Tracking")]
-    public LayerMask targetLayer;
+    // Input Tracking
+    float lastAttackTime;
+    float lastComboEnd;
+    int comboCounter;
+
+    // audio
+    [Header("Audio")]
+    [SerializeField] private AudioSource audioSource;
+    [SerializeField] private AudioClip hitSfx;
 
     void Start()
     {
         // Connect references
         thirdPersonController = GetComponent<ThirdPersonController>();
-        animator = GetComponentInChildren<Animator>();
+        animator = GetComponent<Animator>();
+    }
+
+    void Update()
+    {
+        ExitAttack();
     }
 
     // Connects melee input value to player input system
@@ -35,45 +45,43 @@ public class PlayerCombat : MonoBehaviour
     // Do melee attack
     private void MeleeAttack()
     {
-        // can't attack if player in air or in action already
-        if (!thirdPersonController.isGrounded || thirdPersonController.inAction)
+        // Check if more then 0.5f has passed, and if combo does not exceed number of attacks
+        if (Time.time - lastComboEnd > 0.5f && comboCounter < combo.Count)
         {
-            return;
+            CancelInvoke("EndCombo");
+
+            // 0.2f cooldown between attack
+            if(Time.time - lastAttackTime >= 0.75f && !thirdPersonController.inAction)
+            {
+                thirdPersonController.inAction = true;
+
+                // play animation
+                animator.runtimeAnimatorController = combo[comboCounter].animatorOV;
+                animator.Play("Attack", 0, 0);
+
+                // do damage
+                ApplyDamageInSphere(combo[comboCounter].damage);
+
+                // increaes combo count and set last attack time
+                comboCounter++;
+                lastAttackTime = Time.time;
+
+                // reset combo count if at max
+                if(comboCounter >= combo.Count)
+                {
+                    EndCombo();
+                }
+
+                thirdPersonController.inAction = false;
+            }
         }
-
-        // tells the game player is currently attacking
-        thirdPersonController.inAction = true;
-        canAttack = false;
-
-        // next attack timer
-        StartCoroutine(AttackDowntimeCoroutine(skipLaunchTime: false));
-
-        // animation + deal damage
-        float damageToDeal;
-        animator.SetTrigger("comboStep1");
-        damageToDeal = currentWeapon.baseDamage1;
-        ApplyDamageInSphere(damageToDeal);
-    }
-
-    // attack cooldown
-    private IEnumerator AttackDowntimeCoroutine(bool skipLaunchTime)
-    {
-        if (!skipLaunchTime)
-        {
-            // wait for players 
-            yield return new WaitForSeconds(0.25f);
-        }
-
-        // wait for attack down time before player can melee again
-        yield return new WaitForSeconds(currentWeapon.attackDowntime);
-        canAttack = true;
-        thirdPersonController.inAction = false;
     }
 
     // apply damage in radius
     private void ApplyDamageInSphere(float damageAmount)
     {
-        Collider[] detected = Physics.OverlapSphere(transform.position, currentWeapon.attackRadius, targetLayer);
+        Collider[] detected = Physics.OverlapSphere(transform.position, 1);
+        bool landedHit = false;
 
         foreach (Collider hit in detected)
         {
@@ -81,8 +89,32 @@ public class PlayerCombat : MonoBehaviour
             if (enemyHealth != null)
             {
                 enemyHealth.EnemyTakeDamage(damageAmount);
+                landedHit = true;
             }
         }
+
+        if (landedHit)
+        {
+            audioSource.pitch = Random.Range(0.92f, 1.08f);
+            audioSource.PlayOneShot(hitSfx);
+        }
     }
+
+    // end combo if too long between attacks
+    void ExitAttack()
+    {
+        if(animator.GetCurrentAnimatorStateInfo(0).normalizedTime > 0.9 && animator.GetCurrentAnimatorStateInfo(0).IsTag("Attack"))
+        {
+            Invoke("EndCombo", 1);
+        }
+    }
+
+    // end combo
+    void EndCombo()
+    {
+        comboCounter = 0;
+        lastComboEnd = Time.time;
+    }
+
 }
 

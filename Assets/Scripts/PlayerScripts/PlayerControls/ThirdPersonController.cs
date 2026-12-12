@@ -104,7 +104,6 @@ public class ThirdPersonController : MonoBehaviour
     public bool isGrounded = true;
     public bool isRunning;
     public bool canJump = true;
-    public bool isJump = false;
     public bool canDodge = true;
     public bool isDodging = false;
 
@@ -251,7 +250,7 @@ public class ThirdPersonController : MonoBehaviour
     // allows the player to jump
     private void Jump()
     {
-        // if the player is grounded or can't jump (mid animation already); stop and don't jump
+        // if the player is not grounded or mid action; stop and don't jump
         if (!isGrounded || inAction)
         {
             return;
@@ -261,7 +260,6 @@ public class ThirdPersonController : MonoBehaviour
         jumpTimer = jumpCooldown;
 
         // tell the game the player is currently jumping
-        isJump = true;
         inAction = true;
 
         // tells the jump animation to trigger
@@ -272,7 +270,6 @@ public class ThirdPersonController : MonoBehaviour
 
         // jump
         body.AddForce(Vector3.up * jumpStrength, ForceMode.Impulse);
-        isJump = false;
 
         // timer for when player can jump again
         StartCoroutine(JumpDowntimeCoroutine(skipLaunchTime: false));

@@ -1,26 +1,22 @@
 using UnityEngine;
-using UnityEngine.UIElements;
+using UnityEngine.UI;
+using TMPro;
 
 public class PlayerHealthManager : MonoBehaviour
 {
     [Header("Scriptable Object Referece")]
     public PlayerHealthData healthData;
     public ThirdPersonController thirdPersonController;
-    public UIDocument UIDoc;
+    public GameOver gameOver;
 
-    private Label m_HealthLabel;
-    private VisualElement m_HealthBarMask;
+    [Header("Custom Canvas Health Bar")]
+    [SerializeField] private Image healthBarFill;
+    [SerializeField] private TMP_Text healthLabel;
 
     void Start()
     {
-        // declare health amount + bar UI
-        m_HealthLabel = UIDoc.rootVisualElement.Q<Label>("HealthLabel");
-        m_HealthBarMask = UIDoc.rootVisualElement.Q<VisualElement>("HealthBarMask");
-
-        // set up initial health ui (100 / 100)
-        m_HealthLabel.text = $"{healthData.playerCurrentHealth}/{healthData.playerMaxHealth}";
-
         healthData.playerCurrentHealth = healthData.playerMaxHealth;
+        UpdateHealthUI();
     }
 
     public void TakeDamage(float damageAmount)
@@ -32,13 +28,29 @@ public class PlayerHealthManager : MonoBehaviour
 
         // take amount of damage
         healthData.playerCurrentHealth = Mathf.Clamp(healthData.playerCurrentHealth - damageAmount, 0, 100);
+        UpdateHealthUI();
+    }
 
-        // health UI update
-        m_HealthLabel.text = $"{healthData.playerCurrentHealth}/{healthData.playerMaxHealth}";
+    public void Heal(float healAmount)
+    {
+        healthData.playerCurrentHealth = Mathf.Clamp(healthData.playerCurrentHealth + healAmount, 0, 100);
+        UpdateHealthUI();
+    }
 
-        // health bar update
-        float healthRatio = (float)healthData.playerCurrentHealth / healthData.playerMaxHealth;
-        float healthPercent = Mathf.Lerp(8, 88, healthRatio);
-        m_HealthBarMask.style.width = Length.Percent(healthPercent);
+    private void UpdateHealthUI()
+    {
+        healthLabel.text = $"{healthData.playerCurrentHealth}/{healthData.playerMaxHealth}";
+
+        if (healthData.playerCurrentHealth > 0f)
+        {
+            float healthRatio = healthData.playerCurrentHealth / healthData.playerMaxHealth;
+            healthBarFill.fillAmount = Mathf.Lerp(0f, 1f, healthRatio);
+        }
+        
+        if (healthData.playerCurrentHealth <= 0f)
+        {
+            Debug.Log("a");
+            //gameOver.EndGame();
+        }
     }
 }
