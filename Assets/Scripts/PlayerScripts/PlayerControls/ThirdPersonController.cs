@@ -29,7 +29,7 @@ public class ThirdPersonController : MonoBehaviour
     // for walking audio
     [Header("Audio")]
     [SerializeField]
-    public AudioSource footstepSource;
+    public AudioSource footstepSfx;
 
     // representing chest heaving speed
     private float normalAmplitude = 0.2f;
@@ -161,7 +161,7 @@ public class ThirdPersonController : MonoBehaviour
         // if player is not on ground or dodging, stop audio 
         if (!isGrounded || isDodging)
         {
-            footstepSource.Stop();
+            footstepSfx.Stop();
         }
     }
 
@@ -228,9 +228,9 @@ public class ThirdPersonController : MonoBehaviour
             body.linearVelocity = new Vector3(moveDirection.x * currentSpeed, currentVelocity.y, moveDirection.z * currentSpeed);
 
             // if player is moving play audio
-            if (!footstepSource.isPlaying)
+            if (!footstepSfx.isPlaying)
             {
-                footstepSource.Play();
+                footstepSfx.Play();
             }
 
             if (isGrounded)
@@ -243,7 +243,7 @@ public class ThirdPersonController : MonoBehaviour
         {
             Vector3 currentVelocity = body.linearVelocity;
             body.linearVelocity = new Vector3(0, currentVelocity.y, 0);
-            footstepSource.Stop();
+            footstepSfx.Stop();
         }
     }
 

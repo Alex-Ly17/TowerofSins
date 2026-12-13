@@ -28,7 +28,10 @@ public class PillPickup : MonoBehaviour
 
         if (other.CompareTag("ThirdEnemy"))
         {
-            gameSystem.score -= 20;
+            if (gameSystem.score >= 20)
+            {
+                gameSystem.score -= 20;
+            }
             Destroy(gameObject);
             pillSpawn.trySpawn = true;
             pillSpawn.medicineSpawned = false;

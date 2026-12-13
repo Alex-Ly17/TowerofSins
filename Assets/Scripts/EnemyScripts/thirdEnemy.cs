@@ -60,11 +60,6 @@ public class ThirdEnemy : MonoBehaviour
         animator = GetComponent<Animator>();
         agent = GetComponent<NavMeshAgent>();
 
-        // Disable jumping (no Off-Mesh Links and exclude the Jump NavMesh area)
-        agent.autoTraverseOffMeshLink = false;
-        int jumpArea = NavMesh.GetAreaFromName("Jump");
-        if (jumpArea >= 0) agent.areaMask &= ~(1 << jumpArea);
-
         if (losLine == null) losLine = GetComponent<LineRenderer>();
         if (losLine != null)
         {

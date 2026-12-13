@@ -7,6 +7,7 @@ using UnityEngine.UI;
 
 public class GameSystem : MonoBehaviour
 {
+    public GameObject UI;
     public TextMeshProUGUI scoreText;
     public GameObject firstStar;
     public GameObject secondStar;
@@ -33,6 +34,8 @@ public class GameSystem : MonoBehaviour
 
     void Start()
     {
+        if (UI != null) UI.SetActive(true);
+
         StartCoroutine(SpawnLoop());
     }
 

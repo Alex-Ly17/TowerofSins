@@ -55,11 +55,6 @@ public class SecondEnemy : MonoBehaviour
         agent = GetComponent<NavMeshAgent>();
         animator = GetComponentInChildren<Animator>();
 
-        // Disable jumping (no Off-Mesh Links and exclude the Jump NavMesh area)
-        agent.autoTraverseOffMeshLink = false;
-        int jumpArea = NavMesh.GetAreaFromName("Jump");
-        if (jumpArea >= 0) agent.areaMask &= ~(1 << jumpArea);
-
         if (losLine == null) losLine = GetComponent<LineRenderer>();
         if (losLine != null)
         {

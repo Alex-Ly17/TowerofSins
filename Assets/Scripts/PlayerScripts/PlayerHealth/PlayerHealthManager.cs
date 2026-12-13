@@ -15,6 +15,9 @@ public class PlayerHealthManager : MonoBehaviour
 
     void Start()
     {
+        //GameObject playerObj = GameObject.FindGameObjectWithTag("Player");
+        //gameOver = playerObj.GetComponent<GameOver>();
+
         healthData.playerCurrentHealth = healthData.playerMaxHealth;
         UpdateHealthUI();
     }
@@ -50,7 +53,7 @@ public class PlayerHealthManager : MonoBehaviour
         if (healthData.playerCurrentHealth <= 0f)
         {
             Debug.Log("a");
-            //gameOver.EndGame();
+            gameOver.EndGame();
         }
     }
 }
