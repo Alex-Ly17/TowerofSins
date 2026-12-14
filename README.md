@@ -62,7 +62,7 @@ Medicine Man: Hostile NPC that attacks player. Also makes a beeline straight for
 
 
 ## Instructions for Running
-Download and open the build file to play. 
+Download the Unity files, and create a build to download the exe. 
 
 
 
