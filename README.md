@@ -28,20 +28,35 @@ Medicine Man: Hostile NPC that attacks player. Also makes a beeline straight for
 
 ## Architecture Summary
 ├── assets/             # Unity editor files
+
 │   ├── Audio/          # Storage for all audio files
+
 │   ├── Characters/     # Storage for all character models
+
 │   ├── Models/         # Storage for environmental models and material
+
 │   ├── Prefabs/        # Reusable prefabs for environment, enemies
+
 │   ├── Scenes/         # Contains the two different game scenes
+
 │   ├── Scripts/        # All scripts used for gameplay
+
 │   ├──    ├── EnemyScripts/       # Scripts used for enemy logic
+
 │   ├──    ├── GameScripts/        # Scripts used for game logic
+
 │   ├──    ├── PlayerScripts/      # Scripts used for player logic
+
 │   ├──    ├── PlayerInput/        # Script used for input system
+
 │   ├── Shaders/        # Assets pertaining to the hit-flash shader
+
 │   ├── User Interface/    # Storage for user interface assets
+
 │   ├── Ground          # Data for the terrain component
+
 │   ├── Input Actions   # Data for player input actions
+
 │   ├── Player Character Animated Controller  # Data for player animations
 
 
